@@ -1,0 +1,72 @@
+pom.xml
+
+dependency 추가
+        <dependency>
+            <groupId>org.springframework.retry</groupId>
+            <artifactId>spring-retry</artifactId>
+            <version>1.1.5.RELEASE</version>
+        </dependency>
+
+xml 설정 및 bean 추가
+
+    <aop:aspectj-autoproxy />
+
+    <bean class="org.springframework.retry.annotation.RetryConfiguration" />
+    <bean id="retryTemplate" class="org.springframework.retry.support.RetryTemplate">
+        <property name="retryPolicy" ref="retryPolicy" />
+        <property name="backOffPolicy" ref="exponentialBackOffPolicy" />
+    </bean>
+
+    <!-- 생성자 지정하지 않으면 기본 3회 재호출로 설정 -->
+    <bean id="retryPolicy" class="org.springframework.retry.policy.SimpleRetryPolicy"/>
+
+    <bean id="exponentialBackOffPolicy"
+          class="org.springframework.retry.backoff.ExponentialBackOffPolicy">
+        <property name="initialInterval" value="300">
+        </property>
+        <property name="maxInterval" value="3000">
+        </property>
+    </bean>
+
+@Retryable : 어노테이션으로 간편하게 지정가능, 재호출 모두 실패 시 지정된 오류로 @Recover 호출 가능
+@Recover : 재호출 모두 실패 시 작업 지정 가능
+
+    @Retryable(value = IllegalArgumentException.class, backoff = @Backoff(delay = 100, maxDelay = 101), maxAttempts = 3)
+    public boolean retryCall(String str){
+        System.out.println(str+"==========================");
+        if(str.equals("error")){
+            throw new IllegalArgumentException("errorMessage");
+        }
+        return true;
+    }
+
+    @Recover
+    public boolean recoverCall(IllegalArgumentException e, String str){
+        System.out.println("recoverCall:"+str);
+        return false;
+    }
+
+RetryTemplate : 재호출 카운팅 가능, @Retryable 보다 좀 더 다양하게 사용 가능
+
+    @Autowired
+    RetryTemplate retryTemplate;
+
+    public boolean retryTemplateCall(String str){
+        boolean result = false;
+        try{
+            result = retryTemplate.execute((retryContext) -> {
+                System.out.println("getRetryCount:"+retryContext.getRetryCount());
+                if(str.equals("error")){
+                    throw new IllegalArgumentException("errorMessage");
+                }
+                return true;
+            });
+        }catch (Exception e){
+            return false;
+        }
+        return result;
+    }
+
+참조 url 
+https://github.com/spring-projects/spring-retry
+http://www.baeldung.com/spring-retry
