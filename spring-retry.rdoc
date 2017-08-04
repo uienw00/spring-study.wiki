@@ -68,5 +68,5 @@ RetryTemplate : 재호출 카운팅 가능, @Retryable 보다 좀 더 다양하�
     }
 
 참조 url 
-https://github.com/spring-projects/spring-retry
-http://www.baeldung.com/spring-retry
+* https://github.com/spring-projects/spring-retry
+* http://www.baeldung.com/spring-retry
