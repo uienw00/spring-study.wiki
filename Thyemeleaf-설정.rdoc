@@ -5,7 +5,7 @@ pom.xml 설정
             <version>3.0.2.RELEASE</version>
         </dependency>
 
-bean 설정
+bean 등록
     <bean class="org.thymeleaf.spring4.view.ThymeleafViewResolver"
         p:templateEngine-ref="templateEngine"
         p:characterEncoding="UTF-8"
